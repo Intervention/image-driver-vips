@@ -28,6 +28,32 @@ final class ContainModifierTest extends BaseTestCase
         $this->assertColor(255, 255, 0, 255, $image->colorAt(175, 10));
     }
 
+    public function testModifyContainOnHalfPixel(): void
+    {
+        // the content width is 112.5 pixels, the other drivers round it to 113
+        $image = $this->createTestImage(768, 512)->fill('f00');
+        $image->modify(new ContainModifier(133, 75, '00f'));
+        $this->assertEquals(133, $image->width());
+        $this->assertEquals(75, $image->height());
+        $this->assertColor(0, 0, 255, 255, $image->colorAt(9, 37));
+        $this->assertColor(255, 0, 0, 255, $image->colorAt(10, 37));
+        $this->assertColor(255, 0, 0, 255, $image->colorAt(122, 37));
+        $this->assertColor(0, 0, 255, 255, $image->colorAt(123, 37));
+    }
+
+    public function testModifyContainOddPadding(): void
+    {
+        // the 5 pixels of padding are split 3 above and 2 below, like the other drivers
+        $image = $this->createTestImage(333, 111)->fill('f00');
+        $image->modify(new ContainModifier(7, 7, '00f'));
+        $this->assertEquals(7, $image->width());
+        $this->assertEquals(7, $image->height());
+        $this->assertColor(0, 0, 255, 255, $image->colorAt(3, 2));
+        $this->assertColor(255, 0, 0, 255, $image->colorAt(3, 3));
+        $this->assertColor(255, 0, 0, 255, $image->colorAt(3, 4));
+        $this->assertColor(0, 0, 255, 255, $image->colorAt(3, 5));
+    }
+
     public function testModifyContainPosition(): void
     {
         $image = $this->readTestImage('blocks.png');
