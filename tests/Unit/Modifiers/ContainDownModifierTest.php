@@ -39,6 +39,19 @@ final class ContainDownModifierTest extends BaseTestCase
         $this->assertColor(100, 100, 255, 255, $image->colorAt(22, 17));
     }
 
+    public function testModifyOnHalfPixel(): void
+    {
+        // the content height is 502.5 pixels, the other drivers round it to 503
+        $image = $this->createTestImage(4000, 3000)->fill('f00');
+        $image->modify(new ContainDownModifier(670, 670, '00f'));
+        $this->assertEquals(670, $image->width());
+        $this->assertEquals(670, $image->height());
+        $this->assertColor(0, 0, 255, 255, $image->colorAt(335, 82));
+        $this->assertColor(255, 0, 0, 255, $image->colorAt(335, 83));
+        $this->assertColor(255, 0, 0, 255, $image->colorAt(335, 585));
+        $this->assertColor(0, 0, 255, 255, $image->colorAt(335, 586));
+    }
+
     public function testModifyGrayscale(): void
     {
         $image = $this->readTestImage('grayscale.png');
